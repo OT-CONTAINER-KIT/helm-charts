@@ -59,7 +59,7 @@ services:
       data:
         config.yaml: |
           kafka:
-            brokers: ["192.168.10.52:9092"]
+            brokers: ["192.168.8.83:9092"]
 
           postgres:
             addr: "postgres-central.opstree.dev:5000"
@@ -481,7 +481,7 @@ services:
       data:
         config.yaml: |
           kafka:
-            brokers: ["192.168.10.52:9092"]
+            brokers: ["192.168.8.83:9092"]
     env:
       KAFKA_TOPIC_PREFIX: dev.
   frontend:
