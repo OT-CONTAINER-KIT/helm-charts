@@ -456,6 +456,7 @@ services:
     healthcheck:
       enabled: true
       path: /api/v1/healthz
+      timeoutSeconds: 5
     resources:
       requests:
         cpu: 50m

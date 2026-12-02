@@ -79,7 +79,7 @@ spec:
               port: http
             initialDelaySeconds: {{ $hc.initialDelaySeconds | default 30 }}
             periodSeconds: {{ $hc.periodSeconds | default 60 }}
-            timeoutSeconds: 1
+            timeoutSeconds: {{ $hc.timeoutSeconds | default 1 }}
             failureThreshold: 3
           readinessProbe:
             httpGet:
@@ -87,7 +87,7 @@ spec:
               port: http
             initialDelaySeconds: {{ $hc.initialDelaySeconds | default 30 }}
             periodSeconds: {{ $hc.periodSeconds | default 60 }}
-            timeoutSeconds: 1
+            timeoutSeconds: {{ $hc.timeoutSeconds | default 1 }}
             failureThreshold: 3
           {{- end }}
           {{- if or $svc.configMaps $svc.mountConfigMaps $svc.mountSecrets }}
