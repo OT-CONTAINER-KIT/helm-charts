@@ -2115,6 +2115,32 @@ entries:
     version: 0.1.0
   redis-cluster:
   - apiVersion: v2
+    appVersion: 0.28.0
+    created: "2026-12-07T06:20:04.69230584Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: d4c830e059fa60dc324015cc4e8dfb299925507d9a4c8ebcb84ecd685a2fa87a
+    home: https://github.com/ot-container-kit/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    - redis-exporter
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-cluster
+    sources:
+    - https://github.com/ot-container-kit/redis-operator
+    type: application
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-cluster-0.17.10/redis-cluster-0.17.10.tgz
+    version: 0.17.10
+  - apiVersion: v2
     appVersion: 0.27.0
     created: "2026-10-09T05:52:47.723238352Z"
     description: Provides easy redis setup definitions for Kubernetes services, and
@@ -3033,6 +3059,30 @@ entries:
     - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-cluster-0.6.0/redis-cluster-0.6.0.tgz
     version: 0.6.0
   redis-operator:
+  - apiVersion: v2
+    appVersion: 0.28.0
+    created: "2026-12-07T06:20:04.920325482Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: fe204c9b8faacc43eea919d7819f8fe87aed70fac1e2ff9ac4ed9fa620a1d717
+    home: https://github.com/OT-CONTAINER-KIT/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-operator
+    sources:
+    - https://github.com/OT-CONTAINER-KIT/redis-operator
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-operator-0.28.0/redis-operator-0.28.0.tgz
+    version: 0.28.0
   - apiVersion: v2
     appVersion: 0.27.0
     created: "2026-10-09T05:52:47.903377934Z"
@@ -4519,6 +4569,32 @@ entries:
   redis-replication:
   - apiVersion: v2
     appVersion: 0.17.1
+    created: "2026-12-07T06:20:05.130766972Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: 896f871a4b31c8927cda5aef11777599419f79c864f84667ec200650fde321a3
+    home: https://github.com/ot-container-kit/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    - redis-exporter
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-replication
+    sources:
+    - https://github.com/ot-container-kit/redis-operator
+    type: application
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-replication-0.17.3/redis-replication-0.17.3.tgz
+    version: 0.17.3
+  - apiVersion: v2
+    appVersion: 0.17.1
     created: "2026-08-22T21:03:28.6315619Z"
     description: Provides easy redis setup definitions for Kubernetes services, and
       deployment.
@@ -5116,6 +5192,32 @@ entries:
     - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-replication-0.14.2/redis-replication-0.14.2.tgz
     version: 0.14.2
   redis-sentinel:
+  - apiVersion: v2
+    appVersion: 0.16.14
+    created: "2026-12-07T06:20:05.449240884Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: 9756bf0c6d82f7caa1ed2d1a5d88863f9d90398bf6493da43174301493cd7bfa
+    home: https://github.com/ot-container-kit/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    - redis-exporter
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-sentinel
+    sources:
+    - https://github.com/ot-container-kit/redis-operator
+    type: application
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-sentinel-0.16.16/redis-sentinel-0.16.16.tgz
+    version: 0.16.16
   - apiVersion: v2
     appVersion: 0.16.14
     created: "2026-08-22T21:03:28.841577064Z"
@@ -6104,4 +6206,4 @@ entries:
     urls:
     - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/worker-0.1.0/worker-0.1.0.tgz
     version: 0.1.0
-generated: "2026-10-09T05:52:48.208677459Z"
+generated: "2026-12-07T06:20:05.449757354Z"
