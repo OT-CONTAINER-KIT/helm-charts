@@ -74,7 +74,8 @@ services:
             # min_severity: high
 
           slack:
-            enabled: true
+            # Off: prod posts to this channel. Turn on only to test alerts from dev.
+            enabled: false
             # Default channel: secret-detection alerts and anything no route below matches.
             channel: C0C63QMMM34
             # Optional routing (needs the image with alert routing). First matching route wins;
