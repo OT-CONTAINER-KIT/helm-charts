@@ -24,7 +24,6 @@ services:
       pullPolicy: Always
     args:
     - events
-    port: 8080
     terminationGracePeriodSeconds: 120
     replicaCount: 1
     strategy:
@@ -419,7 +418,6 @@ services:
       pullPolicy: Always
     args:
     - pr
-    port: 8080
     terminationGracePeriodSeconds: 120
     existingSecrets:
     - sentryfuse-consumer
