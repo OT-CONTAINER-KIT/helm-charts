@@ -59,8 +59,8 @@ services:
     - name: sentryfuse-consumer-config
       mountPath: /etc/sentryfuse/
       data:
-        config.yaml: "kafka:\n  brokers: [\"192.168.8.83:9092\"]\n\n\npagerduty:\n  enabled: true\n  # Only leaks at or above this severity page (low | medium | high). Omit to page\n  # for everything.\
-          \ Lower-severity leaks still go to Slack.\n  # min_severity: high\n\nslack:\n  enabled: true\n  # Default channel: secret-detection alerts and anything no route below matches.\n  channel: C0C63QMMM34\n\
+        config.yaml: "kafka:\n  brokers: [\"192.168.8.83:9092\"]\n\n\npagerduty:\n  enabled: false\n  # Only leaks at or above this severity page (low | medium | high). Omit to page\n  # for everything.\
+          \ Lower-severity leaks still go to Slack.\n  # min_severity: high\n\nslack:\n  enabled: false\n  # Default channel: secret-detection alerts and anything no route below matches.\n  channel: C0C63QMMM34\n\
           \  # Optional routing (needs the image with alert routing). First matching route wins;\n  # every condition in a route must hold; within a condition any value matches.\n  # Conditions: repo (owner/name\
           \ globs), severity, visibility (public|private|internal),\n  # provider (github|gitlab). Applies to push alerts and PR reports (a PR has no\n  # severity, so only repo/visibility/provider routes\
           \ can match it).\n  # routes:\n  #   - channel: C0XXXXXXXXX          # urgent: high-severity leaks in public repos\n  #     match:\n  #       severity: [high]\n  #       visibility: [public]\n\
