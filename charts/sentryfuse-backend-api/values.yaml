@@ -23,10 +23,8 @@ base:
     repository: harbor.ldc.opstree.dev/coe/sentryfuse-api
     tag: latest
     pullSecrets: "reg-ldc-coe-regcred"
-  config:
-    POSTGRES_ADDR: "192.168.10.52:5432"
-    POSTGRES_USER: "postgres"
-    POSTGRES_PASSWORD: "password"
+  # Plain env for the pod; credentials belong in existingSecrets.
+  config: {}
   existingSecrets:
     - sentryfuse-api
 
