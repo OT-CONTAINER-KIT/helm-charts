@@ -1,0 +1,74 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sentryfuse-prod
+  namespace: envoy-gateway-system
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: web-gateway
+  hostnames:
+  - sentryfuse.opstree.net
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: sentryfuse-frontend-x-sentryfuse-x-coe-prod-vcluster
+      namespace: coe-prod
+      port: 80
+      weight: 1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sentryfuse-api-prod
+  namespace: envoy-gateway-system
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: web-gateway
+  hostnames:
+  - sentryfuse-api.opstree.net
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: sentryfuse-api-x-sentryfuse-x-coe-prod-vcluster
+      namespace: coe-prod
+      port: 8080
+      weight: 1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sentryfuse-webhook-prod
+  namespace: envoy-gateway-system
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: web-gateway
+  hostnames:
+  - sentryfuse-webhook.opstree.net
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: sentryfuse-webhook-x-sentryfuse-x-coe-prod-vcluster
+      namespace: coe-prod
+      port: 8080
+      weight: 1
