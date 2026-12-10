@@ -27,9 +27,10 @@ spec:
     metadata:
       labels:
         {{- include "sentryfuse.labels" $ctx | nindent 8 }}
-      {{- if $ann }}
       annotations:
-        {{- $ann | nindent 8 }}
+        sentryfuse/deployed-at: {{ now | unixEpoch | quote }}  # changes every deploy, so pods restart and pull the new :latest
+      {{- with $ann }}
+        {{- . | nindent 8 }}
       {{- end }}
     spec:
       {{- with $.Values.global.imagePullSecrets }}
