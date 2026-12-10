@@ -68,7 +68,8 @@ services:
             dbname: "sentryfuse-dev"
 
           pagerduty:
-            enabled: true
+            # Off: prod pages with the same routing key. Turn on only to test paging from dev.
+            enabled: false
             # Only leaks at or above this severity page (low | medium | high). Omit to page
             # for everything. Lower-severity leaks still go to Slack.
             # min_severity: high
