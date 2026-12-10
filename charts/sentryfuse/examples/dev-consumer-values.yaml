@@ -1,0 +1,183 @@
+# Dev values for the sf-consumer service: the three consumer Deployments from one image
+# (events, gitlab-events, pr). Chart: OT-CONTAINER-KIT/helm-charts, branch SentryFuse-Dev,
+# path charts/sentryfuse. `consumer` creates sentryfuse-consumer-config; the other two mount it.
+global:
+  imagePullSecrets:
+  - reg-ldc-coe-regcred
+  podAnnotations:
+    instrumentation.opentelemetry.io/inject-go: observability/otel-instrumentation
+    rems.owner/cto: sandeep
+    rems.owner/dev: samyak
+    rems.owner/devops: prashant
+    rems.owner/manager: abhishek.dubey
+    rems.owner/qa: shwetabh.vats
+    rems.service/category: application
+    rems.service/environment: dev
+    rems.service/group: sentryfuse
+    rems.service/layer: backend
+    rems.service/name: sentryfuse
+    rems.service/severity: critical
+    rems.service/technology: golang
+services:
+  consumer:
+    enabled: true
+    image:
+      repository: harbor.ldc.opstree.dev/coe/sentryfuse-dev/consumer
+      tag: latest
+      pullPolicy: Always
+    args:
+    - events
+    terminationGracePeriodSeconds: 120
+    replicaCount: 1
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+    env:
+      EVENTS_WORKERS: ''
+      SCAN_WORKERS: ''
+      DB_POOL_SIZE: '15'
+      GOMEMLIMIT: 1500MiB
+      OBJECT_STORE_PROVIDER: ''
+      OBJECT_STORE_BUCKET: ''
+      OBJECT_STORE_REGION: ''
+      OBJECT_STORE_ENDPOINT: ''
+      OBJECT_STORE_USE_SSL: ''
+      KAFKA_TOPIC_PREFIX: dev.
+    existingSecrets:
+    - sentryfuse-consumer
+    resources:
+      requests:
+        cpu: 500m
+        memory: 128Mi
+        ephemeral-storage: 1Gi
+      limits:
+        memory: 2Gi
+        ephemeral-storage: 10Gi
+    configMaps:
+    - name: sentryfuse-consumer-config
+      mountPath: /etc/sentryfuse/
+      data:
+        config.yaml: "kafka:\n  brokers: [\"192.168.8.83:9092\"]\n\n\npagerduty:\n  enabled: false\n  # Only leaks at or above this severity page (low | medium | high). Omit to page\n  # for everything.\
+          \ Lower-severity leaks still go to Slack.\n  # min_severity: high\n\nslack:\n  enabled: false\n  # Default channel: secret-detection alerts and anything no route below matches.\n  channel: C0C63QMMM34\n\
+          \  # Optional routing (needs the image with alert routing). First matching route wins;\n  # every condition in a route must hold; within a condition any value matches.\n  # Conditions: repo (owner/name\
+          \ globs), severity, visibility (public|private|internal),\n  # provider (github|gitlab). Applies to push alerts and PR reports (a PR has no\n  # severity, so only repo/visibility/provider routes\
+          \ can match it).\n  # routes:\n  #   - channel: C0XXXXXXXXX          # urgent: high-severity leaks in public repos\n  #     match:\n  #       severity: [high]\n  #       visibility: [public]\n\
+          \  #   - channel: C0YYYYYYYYY          # one team's repos\n  #     match:\n  #       repo: [\"OT-COE/payments-*\"]\n\nai_pr_reviewer:\n  max_lines: 5500\n  max_files: 80\n\nrules:\n  - regex:\
+          \ |-\n      (A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}\n    description: \"AWS Access Key\"\n    keywords: [\"a3t\", \"akia\", \"agpa\", \"aida\", \"aroa\", \"aipa\", \"\
+          anpa\", \"anva\", \"asia\"]\n    tags: [\"key\", \"AWS\"]\n    entropy: 3.0\n    severity: \"high\"\n\n  - regex: |-\n      (?i)(aws[a-z_]{1,20}|secret[a-z_]{0,20})['\\\"]?\\s*[:=]\\s*(?-i:['\\\
+          \"]?[0-9a-zA-Z\\/+]{40}['\\\"]?)\n    description: \"AWS Secret Key\"\n    keywords: [\"aws\", \"secret\"]\n    tags: [\"key\", \"AWS\"]\n    entropy: 4.06\n    severity: \"high\"\n\n  - regex:\
+          \ |-\n      AIza[0-9A-Za-z\\-_]{35}\n    description: \"Google API Key\"\n    keywords: [\"aiza\"]\n    tags: [\"key\", \"google\"]\n    entropy: 4.06\n    severity: \"high\"\n\n  - regex: |-\n\
+          \      eyJ[A-Za-z0-9_-]{30,}\\.[A-Za-z0-9_-]{30,}\\.[A-Za-z0-9_-]{10,}\n    description: \"Google OAuth 2.0\"\n    keywords: [\"eyj\"]\n    tags: [\"key\", \"google\"]\n    entropy: 4.06\n   \
+          \ severity: \"high\"\n\n  - regex: |-\n      (gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,255})\n    description: \"GitHub Personal Access Token\"\n    keywords: [\"ghp_\", \"gho_\",\
+          \ \"ghu_\", \"ghs_\", \"ghr_\", \"github_pat_\"]\n    tags: [\"key\", \"github\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      (xox[pboar]-[A-Za-z0-9-]+)\n    description:\
+          \ \"Slack tokens\"\n    keywords: [\"xox\"]\n    tags: [\"key\", \"slack\"]\n    entropy: 3\n    severity: \"medium\"\n\n  - regex: |-\n      (?i)(authorization:\\s*bearer\\s+|access_token[\"\
+          ']\\s*:\\s*\")[A-Za-z0-9\\-\\._~\\+\\/]+=*\n    description: \"OAuth Bearer\"\n    keywords: [\"bearer\", \"access_token\"]\n    tags: [\"key\", \"oauth2\"]\n    entropy: 4.06\n    severity: \"\
+          medium\"\n\n  - regex: |-\n      -----BEGIN [A-Z ]*PRIVATE KEY-----\n    description: \"SSH / PGP / Private keys\"\n    keywords: [\"private key\"]\n    tags: [\"key\", \"ssh\"]\n    entropy:\
+          \ 0\n    severity: \"medium\"\n\n  - regex: |-\n      sk_live_[0-9a-zA-Z]{24,}\n    description: \"Stripe Live Secret Key\"\n    keywords: [\"sk_live_\"]\n    tags: [\"key\", \"Stripe\"]\n   \
+          \ entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      (?i)(secret|token|api[_-]?key|passwd|password)['\\\"]?\\s*[:=]\\s*(['\\\"][A-Za-z0-9+/_=\\-]{16,}['\\\"]|[A-Za-z0-9+/_=\\-]{16,})\n\
+          \    description: \"Generic Secret Assignment\"\n    keywords: [\"secret\", \"token\", \"api_key\", \"api-key\", \"apikey\", \"passwd\", \"password\"]\n    tags: [\"key\", \"Generic\"]\n    entropy:\
+          \ 3.5\n    severity: \"medium\"\n\n  - regex: |-\n      gl(pat|rt|ptt|imt)-[A-Za-z0-9_\\-]{20,}\n    description: \"GitLab Token\"\n    keywords: [\"glpat-\", \"glrt-\", \"glptt-\", \"glimt-\"\
+          ]\n    tags: [\"key\", \"gitlab\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_\\-]{40,}|[A-Za-z0-9]{32,})\n    description: \"\
+          OpenAI API Key\"\n    keywords: [\"sk-\"]\n    tags: [\"key\", \"openai\", \"ai\"]\n    entropy: 4.0\n    severity: \"high\"\n\n  - regex: |-\n      \\bsk-ant-(api\\d{2}-)?[A-Za-z0-9_\\-]{20,}\n\
+          \    description: \"Anthropic API Key\"\n    keywords: [\"sk-ant-\"]\n    tags: [\"key\", \"anthropic\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bhf_[A-Za-z0-9]{34}\n\
+          \    description: \"Hugging Face Token\"\n    keywords: [\"hf_\"]\n    tags: [\"key\", \"huggingface\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\br8_[A-Za-z0-9]{37}\n\
+          \    description: \"Replicate API Token\"\n    keywords: [\"r8_\"]\n    tags: [\"key\", \"replicate\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bgsk_[A-Za-z0-9]{20,}\n\
+          \    description: \"Groq API Key\"\n    keywords: [\"gsk_\"]\n    tags: [\"key\", \"groq\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bpplx-[A-Za-z0-9]{40,}\n\
+          \    description: \"Perplexity API Key\"\n    keywords: [\"pplx-\"]\n    tags: [\"key\", \"perplexity\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bsk-or-v1-[A-Za-z0-9]{40,}\n\
+          \    description: \"OpenRouter API Key\"\n    keywords: [\"sk-or-v1-\"]\n    tags: [\"key\", \"openrouter\", \"ai\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \\bdop_v1_[a-f0-9]{64}\n\
+          \    description: \"DigitalOcean PAT\"\n    keywords: [\"dop_v1_\"]\n    tags: [\"key\", \"digitalocean\", \"cloud\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      LTAI[A-Za-z0-9]{12,20}\n\
+          \    description: \"Alibaba Cloud AccessKey\"\n    keywords: [\"ltai\"]\n    tags: [\"key\", \"alibaba\", \"cloud\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      AC[a-f0-9]{32}\n\
+          \    description: \"Twilio Account SID\"\n    tags: [\"key\", \"twilio\"]\n    entropy: 3\n    severity: \"medium\"\n\n  - regex: |-\n      SK[a-f0-9]{32}\n    description: \"Twilio API Key\"\n\
+          \    tags: [\"key\", \"twilio\"]\n    entropy: 3\n    severity: \"high\"\n\n  - regex: |-\n      SG\\.[A-Za-z0-9_\\-]{22}\\.[A-Za-z0-9_\\-]{43}\n    description: \"SendGrid API Key\"\n    keywords:\
+          \ [\"sg.\"]\n    tags: [\"key\", \"sendgrid\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      key-[a-f0-9]{32}\n    description: \"Mailgun API Key\"\n    keywords: [\"key-\"\
+          ]\n    tags: [\"key\", \"mailgun\"]\n    entropy: 3\n    severity: \"medium\"\n\n  - regex: |-\n      npm_[A-Za-z0-9]{36}\n    description: \"npm Token\"\n    keywords: [\"npm_\"]\n    tags: [\"\
+          key\", \"npm\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_\\-]{50,}\n    description: \"PyPI Token\"\n    keywords: [\"pypi-\"]\n    tags:\
+          \ [\"key\", \"pypi\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      dckr_pat_[A-Za-z0-9_\\-]{27}\n    description: \"Docker Hub PAT\"\n    keywords: [\"dckr_pat_\"]\n    tags:\
+          \ [\"key\", \"docker\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      [A-Za-z0-9]{14}\\.atlasv1\\.[A-Za-z0-9_\\-]{60,}\n    description: \"Terraform Cloud Token\"\n    keywords:\
+          \ [\".atlasv1.\"]\n    tags: [\"key\", \"terraform\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n      \"private_key_id\":\\s*\"[a-f0-9]{40}\"\n    description: \"GCP Service\
+          \ Account JSON\"\n    keywords: [\"private_key_id\"]\n    tags: [\"key\", \"gcp\", \"cloud\"]\n    entropy: 0\n    severity: \"high\"\n\n  - regex: |-\n      (?i)(postgres(ql)?|mysql|mongodb(\\\
+          +srv)?|redis|amqp):\\/\\/[^:\\s]*:[^@\\s]+@\n    description: \"Database Connection String with Password\"\n    keywords: [\"postgres\", \"mysql\", \"mongodb\", \"redis\", \"amqp\"]\n    tags:\
+          \ [\"key\", \"database\", \"generic\"]\n    entropy: 0\n    severity: \"high\"\n\n  # Bitbucket/Atlassian prefixes confirmed against Atlassian's own community\n  # docs + GitGuardian's detector\
+          \ (ATATT3 API tokens, ATBB app passwords,\n  # ATCTT3 repo/project/workspace access tokens) - not guessed. Azure AD app\n  # client secrets have no documented fixed format (Microsoft: \"up to\
+          \ 40\n  # characters\", no anchor), so - same as Cohere/Mistral/IBM/OCI - no rule\n  # for those; a regex with nothing to anchor on would just be noise.\n  - regex: |-\n      ATATT3[A-Za-z0-9_\\\
+          -=]{40,}\n    description: \"Atlassian API Token\"\n    keywords: [\"atatt3\"]\n    tags: [\"key\", \"atlassian\", \"bitbucket\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n \
+          \     ATBB[A-Za-z0-9]{20,}\n    description: \"Bitbucket App Password\"\n    keywords: [\"atbb\"]\n    tags: [\"key\", \"bitbucket\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  - regex: |-\n\
+          \      ATCTT3[A-Za-z0-9_\\-=]{40,}\n    description: \"Bitbucket Access Token\"\n    keywords: [\"atctt3\"]\n    tags: [\"key\", \"bitbucket\"]\n    entropy: 3.5\n    severity: \"high\"\n\n  -\
+          \ regex: |-\n      (?i)sv=\\d{4}-\\d{2}-\\d{2}[^\\s]{0,200}?sig=[A-Za-z0-9%]{20,}\n    description: \"Azure Storage SAS Token\"\n    keywords: [\"sv=\"]\n    tags: [\"key\", \"azure\", \"cloud\"\
+          ]\n    entropy: 0\n    severity: \"high\"\n"
+    autoscaling:
+      enabled: false
+      minReplicas: 1
+      maxReplicas: 3
+      targetCPUUtilizationPercentage: 70
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 600
+          policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 300
+    name: sentryfuse-consumer
+  consumer-gitlab:
+    enabled: true
+    image:
+      repository: harbor.ldc.opstree.dev/coe/sentryfuse-dev/consumer
+      tag: latest
+      pullPolicy: Always
+    args:
+    - gitlab-events
+    terminationGracePeriodSeconds: 120
+    replicaCount: 1
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+    env:
+      GITLAB_EVENTS_WORKERS: ''
+      DB_POOL_SIZE: '8'
+      GOMEMLIMIT: 750MiB
+      KAFKA_TOPIC_PREFIX: dev.
+    existingSecrets:
+    - sentryfuse-consumer
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+        ephemeral-storage: 512Mi
+      limits:
+        memory: 1Gi
+        ephemeral-storage: 5Gi
+    mountConfigMaps:
+    - name: sentryfuse-consumer-config
+      mountPath: /etc/sentryfuse/
+    name: sentryfuse-consumer-gitlab
+  consumer-pr:
+    enabled: true
+    image:
+      repository: harbor.ldc.opstree.dev/coe/sentryfuse-dev/consumer
+      tag: latest
+      pullPolicy: Always
+    args:
+    - pr
+    terminationGracePeriodSeconds: 120
+    existingSecrets:
+    - sentryfuse-consumer
+    mountConfigMaps:
+    - name: sentryfuse-consumer-config
+      mountPath: /etc/sentryfuse/
+    env:
+      KAFKA_TOPIC_PREFIX: dev.
+      AI_PR_REVIEWER_MAX_LINES: '5500'
+      AI_PR_REVIEWER_MAX_FILES: '200'
+      DB_POOL_SIZE: '10'
+      GOMEMLIMIT: 750MiB
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 1Gi
+    name: sentryfuse-consumer-pr
