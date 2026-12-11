@@ -49,7 +49,7 @@ services:
     - sentryfuse-consumer
     resources:
       requests:
-        cpu: 500m
+        cpu: 100m  # 500m left the pod Pending when the shared nodes were full; no CPU limit, so it still bursts
         memory: 128Mi
         ephemeral-storage: 1Gi
       limits:
