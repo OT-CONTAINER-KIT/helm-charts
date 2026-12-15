@@ -1,0 +1,274 @@
+# KubeLift chart defaults. Every client keeps its own values file and overrides
+# only what differs; see the README for a minimal example.
+#
+# Secrets are never created by this chart. Create one Secret per service in the
+# release namespace before installing, and point `existingSecret` at it. The
+# README lists the keys each service reads.
+
+global:
+  # Prepended to every image.repository as "<imageRegistry>/". Leave empty when
+  # repositories are full paths.
+  imageRegistry: ""
+  # Names of existing docker-registry secrets.
+  imagePullSecrets: []
+  # Added to every resource.
+  labels: {}
+  # Added to every Deployment and pod (merged with the service's own podAnnotations;
+  # the service wins on conflict).
+  podAnnotations: {}
+  # Used by a service when its own value is empty.
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  revisionHistoryLimit: 5
+
+# Shared by api, consumer and authz (the frontend's nginx binds port 80 and
+# rewrites files at start, so it keeps the image defaults).
+x-hardened: &hardened
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+
+api:
+  enabled: true
+  name: kubelift-api
+  image:
+    repository: backend-api
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicas: 1
+  containerPort: 8080
+  # Secret with the backend env (POSTGRES_*, CLICKHOUSE_*, KAFKA_*, KEYCLOAK_*, ...).
+  existingSecret: ""
+  # Plain, non-secret env vars. Map of NAME: value.
+  env: {}
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+  # The API migrates its Postgres and ClickHouse schema on start.
+  startupProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 5
+    failureThreshold: 36
+  readinessProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 10
+    failureThreshold: 3
+  livenessProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+  resources:
+    requests: {cpu: 500m, memory: 500Mi}
+    limits: {cpu: 1500m, memory: 1500Mi}
+  strategy: {}
+  terminationGracePeriodSeconds: 60
+  selectorLabels: {}
+  podAnnotations: {}
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    automountToken: false
+  podSecurityContext: {}
+  securityContext: *hardened
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: null
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    # - host: kubelift-api.example.com
+    #   paths: ["/"]
+    hosts: []
+    tls: []
+
+consumer:
+  enabled: true
+  name: kubelift-consumer
+  image:
+    repository: consumer
+    tag: ""
+    pullPolicy: IfNotPresent
+  # Keep at 1 until running several consumers has been verified for your setup.
+  replicas: 1
+  # Must match CONSUMER_PORT in the secret (the consumer defaults to 8081).
+  containerPort: 8081
+  existingSecret: ""
+  env: {}
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+  startupProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 5
+    failureThreshold: 36
+  readinessProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 10
+    failureThreshold: 3
+  # /livez returns 503 when the background loop has been silent for 6 minutes.
+  livenessProbe:
+    httpGet: {path: /livez, port: http}
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  resources:
+    requests: {cpu: 100m, memory: 300Mi}
+    limits: {cpu: 800m, memory: 800Mi}
+  strategy: {}
+  # Lets in-flight upgrade tasks finish on rollout.
+  terminationGracePeriodSeconds: 120
+  selectorLabels: {}
+  podAnnotations: {}
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    automountToken: false
+  podSecurityContext: {}
+  securityContext: *hardened
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: null
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    tls: []
+
+frontend:
+  enabled: true
+  name: kubelift-frontend
+  image:
+    repository: frontend
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicas: 1
+  containerPort: 80
+  # Secret with the VITE_* keys; they are written into the app at container start.
+  existingSecret: ""
+  env: {}
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+  startupProbe: {}
+  readinessProbe:
+    httpGet: {path: /, port: http}
+    periodSeconds: 10
+    failureThreshold: 3
+  livenessProbe:
+    httpGet: {path: /, port: http}
+    periodSeconds: 20
+    failureThreshold: 3
+  resources:
+    requests: {cpu: 100m, memory: 100Mi}
+    limits: {cpu: 300m, memory: 300Mi}
+  strategy: {}
+  terminationGracePeriodSeconds: 30
+  selectorLabels: {}
+  podAnnotations: {}
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    automountToken: false
+  podSecurityContext: {}
+  securityContext: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: null
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    tls: []
+
+authz:
+  enabled: true
+  name: kubelift-authz
+  image:
+    repository: authz-service
+    tag: ""
+    pullPolicy: IfNotPresent
+  # Must stay 1: the container runs `alembic upgrade head` on every start.
+  replicas: 1
+  containerPort: 8000
+  # Secret with POSTGRES_*, OIDC_ISSUER_URL, OIDC_CLIENT_ID, ...
+  existingSecret: ""
+  env: {}
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+  startupProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 5
+    failureThreshold: 36
+  readinessProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 10
+    failureThreshold: 3
+  livenessProbe:
+    httpGet: {path: /health, port: http}
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+  resources:
+    requests: {cpu: 200m, memory: 200Mi}
+    limits: {cpu: 500m, memory: 400Mi}
+  # Old pod stops before the new one migrates. Same effect as Recreate at 1 replica,
+  # and valid when adopting a Deployment that already has rollingUpdate settings.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  terminationGracePeriodSeconds: 30
+  selectorLabels: {}
+  podAnnotations: {}
+  serviceAccount:
+    create: true
+    name: ""
+    annotations: {}
+    automountToken: false
+  podSecurityContext: {}
+  securityContext: *hardened
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts: []
+    tls: []

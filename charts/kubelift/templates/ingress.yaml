@@ -1,0 +1,44 @@
+{{- range $key := splitList " " (include "kubelift.serviceKeys" .) }}
+{{- $svc := index $.Values $key }}
+{{- if and $svc.enabled $svc.ingress.enabled }}
+{{- if not $svc.ingress.hosts }}
+{{- fail (printf "%s.ingress.hosts is required when ingress is enabled" $key) }}
+{{- end }}
+{{- $ctx := dict "root" $ "svc" $svc "key" $key }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $svc.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "kubelift.labels" $ctx | nindent 4 }}
+  {{- with $svc.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $svc.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with $svc.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range $svc.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          {{- range (.paths | default (list "/")) }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $svc.name }}
+                port:
+                  name: http
+          {{- end }}
+    {{- end }}
+{{- end }}
+{{- end }}

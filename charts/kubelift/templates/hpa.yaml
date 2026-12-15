@@ -1,0 +1,41 @@
+{{- range $key := splitList " " (include "kubelift.serviceKeys" .) }}
+{{- $svc := index $.Values $key }}
+{{- if and $svc.enabled $svc.autoscaling.enabled }}
+{{- if eq $key "authz" }}
+{{- fail "authz runs database migrations on start; keep it at 1 replica (autoscaling.enabled: false)" }}
+{{- end }}
+{{- $ctx := dict "root" $ "svc" $svc "key" $key }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $svc.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "kubelift.labels" $ctx | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $svc.name }}
+  minReplicas: {{ $svc.autoscaling.minReplicas }}
+  maxReplicas: {{ $svc.autoscaling.maxReplicas }}
+  metrics:
+    {{- with $svc.autoscaling.targetCPUUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ . }}
+    {{- end }}
+    {{- with $svc.autoscaling.targetMemoryUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ . }}
+    {{- end }}
+{{- end }}
+{{- end }}
