@@ -1,0 +1,10 @@
+Kafka (KRaft, single broker) is installed.
+
+Bootstrap server: {{ include "kafka.fullname" . }}-0.{{ include "kafka.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:9092
+Data volume:      {{ include "kafka.fullname" . }}-data ({{ .Values.persistence.size }})
+{{- with .Values.topics }}
+Topics (created by the post-install hook if missing):
+{{- range . }}
+  - {{ .name }} ({{ .partitions }} partitions)
+{{- end }}
+{{- end }}

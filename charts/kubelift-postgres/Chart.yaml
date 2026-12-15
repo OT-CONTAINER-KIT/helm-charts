@@ -1,0 +1,17 @@
+apiVersion: v2
+name: kubelift-postgres
+version: 1.0.0
+description: PostgreSQL 16 for KubeLift (single instance)
+appVersion: "16.3"
+keywords:
+  - postgresql
+  - database
+  - statefulset
+home: https://www.postgresql.org/
+sources:
+  - https://github.com/postgres/postgres
+maintainers:
+  - name: Samyak Jain
+    email: samyak.jain@opstree.com
+    url: https://github.com/samyakjain1908
+

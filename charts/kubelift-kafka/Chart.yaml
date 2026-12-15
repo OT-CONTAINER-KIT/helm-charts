@@ -1,0 +1,17 @@
+apiVersion: v2
+name: kubelift-kafka
+version: 1.0.0
+description: Apache Kafka in KRaft mode for KubeLift (single broker and controller)
+appVersion: "3.7.0"
+keywords:
+  - kafka
+  - apache
+  - streaming
+home: https://kafka.apache.org/
+sources:
+  - https://github.com/apache/kafka
+maintainers:
+  - name: Samyak Jain
+    email: samyak.jain@opstree.com
+    url: https://github.com/samyakjain1908
+

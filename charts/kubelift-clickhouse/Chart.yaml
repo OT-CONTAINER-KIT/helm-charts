@@ -1,0 +1,17 @@
+apiVersion: v2
+name: kubelift-clickhouse
+version: 1.0.0
+description: ClickHouse for KubeLift (single instance)
+appVersion: "25.8"
+icon: https://upload.wikimedia.org/wikipedia/commons/6/6a/ClickHouse_logo.png
+keywords:
+  - clickhouse
+  - database
+home: https://clickhouse.com/
+sources:
+  - https://github.com/ClickHouse/ClickHouse
+maintainers:
+  - name: Samyak Jain
+    email: samyak.jain@opstree.com
+    url: https://github.com/samyakjain1908
+

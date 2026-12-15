@@ -1,0 +1,51 @@
+{{- if .Values.topics }}
+{{- $bootstrap := printf "%s-0.%s:9092" (include "kafka.fullname" .) (include "kafka.fullname" .) }}
+# A hook, not a plain Job: a Job's pod template cannot change, so a plain Job
+# would make every `helm upgrade` fail. It runs after install and each upgrade,
+# waits for the broker, and creates missing topics (existing ones are left alone).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kafka.fullname" . }}-create-topics
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kafka.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: OnFailure
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        - name: {{ . }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.tolerations }}
+      tolerations:
+        {{- toYaml .Values.tolerations | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: create-topics
+          image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              topics=/opt/kafka/bin/kafka-topics.sh
+              until $topics --bootstrap-server {{ $bootstrap }} --list >/dev/null 2>&1; do
+                echo "waiting for {{ $bootstrap }}"; sleep 5
+              done
+              {{- range .Values.topics }}
+              $topics --bootstrap-server {{ $bootstrap }} --create --if-not-exists \
+                --topic {{ .name | quote }} --partitions {{ .partitions }} --replication-factor {{ .replicationFactor }}
+              {{- end }}
+              $topics --bootstrap-server {{ $bootstrap }} --list
+{{- end }}

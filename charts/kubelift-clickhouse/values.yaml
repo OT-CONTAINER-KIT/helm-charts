@@ -1,0 +1,38 @@
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: clickhouse/clickhouse-server
+  tag: "25.8"
+  pullPolicy: IfNotPresent
+  pullSecrets: ""
+
+resources:
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+  limits:
+    memory: "8Gi"
+    cpu: "4"
+
+# Placement. Add tolerations only for the taints you mean to tolerate.
+nodeSelector: {}
+affinity: {}
+tolerations: []
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 20Gi
+  storageClass: "gp3"
+
+clickhouse:
+  defaultUser: clickhouse
+  defaultPassword: clickhouse
+  appDb: kubelift
+  appUser: kubelift
+  appPassword: kubelift
+  # Existing Secret holding the appUser password under key "password". When set,
+  # appPassword and the default-user values are not rendered into the pod spec.
+  existingSecret: ""

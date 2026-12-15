@@ -1,0 +1,56 @@
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: library/postgres
+  tag: "16.3"
+  pullPolicy: IfNotPresent
+  pullSecrets: ""
+
+service:
+  type: ClusterIP
+  port: 5432
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 20Gi
+  storageClass: ""
+
+resources:
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+  limits:
+    memory: "4Gi"
+    cpu: "2"
+
+postgresql:
+  database: postgres
+  user: postgres
+  password: ""
+  # Existing Secret with the admin password under key "password". When set, the
+  # chart creates no Secret of its own and `password` is ignored.
+  existingSecret: ""
+  # Data directory, a subdirectory of the volume: the root of an ext4 volume (EBS
+  # and most cloud disks) holds lost+found, which initdb refuses. Empty = volume root.
+  pgdata: /var/lib/postgresql/data/pgdata
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+affinity: {}
+nodeSelector: {}
+tolerations: []
