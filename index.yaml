@@ -2115,6 +2115,32 @@ entries:
     version: 0.1.0
   redis-cluster:
   - apiVersion: v2
+    appVersion: 0.28.1
+    created: "2026-12-21T02:15:18.441511338Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: 563bc1fae4c7d7e7eaea66afb8609f55e26a0ec8b07bbea12f0e7d8373406d2f
+    home: https://github.com/ot-container-kit/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    - redis-exporter
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-cluster
+    sources:
+    - https://github.com/ot-container-kit/redis-operator
+    type: application
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-cluster-0.17.11/redis-cluster-0.17.11.tgz
+    version: 0.17.11
+  - apiVersion: v2
     appVersion: 0.28.0
     created: "2026-12-07T06:20:04.69230584Z"
     description: Provides easy redis setup definitions for Kubernetes services, and
@@ -3059,6 +3085,30 @@ entries:
     - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-cluster-0.6.0/redis-cluster-0.6.0.tgz
     version: 0.6.0
   redis-operator:
+  - apiVersion: v2
+    appVersion: 0.28.1
+    created: "2026-12-21T02:15:18.607738921Z"
+    description: Provides easy redis setup definitions for Kubernetes services, and
+      deployment.
+    digest: d8cd27a70af17d7f383c9b226aa310d88fb664cbf4f374b4f92735499ea56258
+    home: https://github.com/OT-CONTAINER-KIT/redis-operator
+    icon: https://github.com/OT-CONTAINER-KIT/redis-operator/raw/main/static/redis-operator-logo.svg
+    keywords:
+    - operator
+    - redis
+    - opstree
+    - kubernetes
+    - openshift
+    maintainers:
+    - name: iamabhishek-dubey
+    - name: sandy724
+    - name: shubham-cmyk
+    name: redis-operator
+    sources:
+    - https://github.com/OT-CONTAINER-KIT/redis-operator
+    urls:
+    - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/redis-operator-0.28.1/redis-operator-0.28.1.tgz
+    version: 0.28.1
   - apiVersion: v2
     appVersion: 0.28.0
     created: "2026-12-07T06:20:04.920325482Z"
@@ -6206,4 +6256,4 @@ entries:
     urls:
     - https://github.com/OT-CONTAINER-KIT/helm-charts/releases/download/worker-0.1.0/worker-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-07T06:20:05.449757354Z"
+generated: "2026-12-21T02:15:18.884979665Z"
