@@ -11,6 +11,18 @@ spec:
   hostnames:
   - sentryfuse.opstree.dev
   rules:
+  # the API under the site's own address, so browsers need no CORS preflight
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    backendRefs:
+    - group: ""
+      kind: Service
+      name: sentryfuse-api-x-sentryfuse-x-coe-dev-vcluster
+      namespace: coe-dev
+      port: 8080
+      weight: 1
   - matches:
     - path:
         type: PathPrefix
