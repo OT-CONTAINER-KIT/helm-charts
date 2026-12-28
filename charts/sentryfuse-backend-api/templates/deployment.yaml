@@ -27,7 +27,7 @@ spec:
       imagePullSecrets:
         - name: {{ .Values.base.image.pullSecrets }}
       {{- end }}
-      terminationGracePeriodSeconds: 120
+      terminationGracePeriodSeconds: {{ add 120 (.Values.preStopSeconds | default 0) }}
       containers:
         - name: {{ include "base.fullname" . }}
           image: "{{ .Values.base.image.repository }}:{{ .Values.base.image.tag }}"
@@ -35,6 +35,12 @@ spec:
           {{- if .Values.base.image.command }}
           command:
             {{- toYaml .Values.base.image.command | nindent 12 }}
+          {{- end }}
+          {{- with .Values.preStopSeconds }}
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ . }}
           {{- end }}
           ports:
             - name: http

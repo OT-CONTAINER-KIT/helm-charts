@@ -74,6 +74,9 @@ objectStore:
 
 replicaCount: 1
 
+# After a deploy the gateway can keep sending requests to the old pod for minutes: keep it running that long.
+preStopSeconds: 180
+
 volumes:
   configMaps:
     - name: sentryfuse-api-config
