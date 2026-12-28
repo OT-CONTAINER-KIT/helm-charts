@@ -27,12 +27,18 @@ spec:
       imagePullSecrets:
         - name: {{ .Values.base.image.pullSecrets }}
       {{- end }}
-      terminationGracePeriodSeconds: 120
+      terminationGracePeriodSeconds: {{ add 120 (.Values.preStopSeconds | default 0) }}
       containers:
         - name: {{ include "base.fullname" . }}
           image: "{{ .Values.base.image.repository }}:{{ .Values.base.image.tag }}"
           imagePullPolicy: {{ .Values.base.image.pullPolicy | default "IfNotPresent" }}
 
+          {{- with .Values.preStopSeconds }}
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ . }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port | default 8080 }}
