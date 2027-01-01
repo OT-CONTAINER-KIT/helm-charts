@@ -25,6 +25,8 @@ services:
       tag: latest
       pullPolicy: Always
     port: 80
+    # After a deploy the gateway can keep sending requests to the old pod for minutes: keep it running that long.
+    preStopSeconds: 180
     existingSecrets:
     - sentryfuse-frontend
     serviceAccount: {}

@@ -42,7 +42,7 @@ spec:
       {{- if hasKey $svc "serviceAccount" }}
       serviceAccountName: {{ ($svc.serviceAccount | default dict).name | default (include "sentryfuse.name" $ctx) }}
       {{- end }}
-      terminationGracePeriodSeconds: {{ $svc.terminationGracePeriodSeconds | default 30 }}
+      terminationGracePeriodSeconds: {{ add ($svc.terminationGracePeriodSeconds | default 30) ($svc.preStopSeconds | default 0) }}
       containers:
         - name: {{ include "sentryfuse.name" $ctx }}
           image: "{{ $svc.image.repository }}:{{ $svc.image.tag }}"
@@ -54,6 +54,12 @@ spec:
           {{- with $svc.args }}
           args:
             {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $svc.preStopSeconds }}
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ . }}
           {{- end }}
           {{- if $svc.port }}
           ports:
