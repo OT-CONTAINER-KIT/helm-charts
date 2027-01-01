@@ -378,3 +378,6 @@ internalIngress:
   class: nginx-internal
   annotations:
     kubernetes.io/ingress.allow-http: "true"
+
+# After a deploy the gateway can keep sending requests to the old pod for minutes: keep it running that long.
+preStopSeconds: 180
