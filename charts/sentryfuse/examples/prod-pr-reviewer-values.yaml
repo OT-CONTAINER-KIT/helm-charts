@@ -31,6 +31,7 @@ services:
       AI_PR_AGENTS_PROVIDER: bedrock
       AI_PR_AGENTS_BEDROCK_REGION: us-east-1
       AI_PR_AGENTS_MODEL: bedrock:qwen.qwen3-coder-30b-a3b-v1:0
+      AI_PR_AGENTS_QUALITY_MODEL: bedrock:us.anthropic.claude-haiku-4-5-20251001-v1:0
       AI_PR_AGENTS_SECURITY_MODEL: bedrock:us.anthropic.claude-haiku-4-5-20251001-v1:0
       AI_PR_AGENTS_JUDGE_MODEL: bedrock:us.anthropic.claude-haiku-4-5-20251001-v1:0
     serviceAccount: {}
