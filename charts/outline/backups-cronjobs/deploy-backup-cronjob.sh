@@ -10,8 +10,8 @@ set -e
 # ===========================================
 
 NAMESPACE="docs"
-MINIO_ACCESS_KEY="UZ86MT0IVFGNP8QDXWBK"  # Paste your access key here
-MINIO_SECRET_KEY="N71EsHvz1MAy32UMNEMPiAEa+jAoa0qu7TryycwE"  # Paste your secret key here
+MINIO_ACCESS_KEY="**"  # Paste your access key here
+MINIO_SECRET_KEY="**"  # Paste your secret key here
 
 # ===========================================
 # FUNCTIONS
